@@ -1,834 +1,156 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>Over-Watch Green Weather App| Living Atmosphere | A1A </title>
-  <meta name="description" content="Immersive weather experience with natural grassmorphism design, dynamic animations, and ambient soundscapes." />
-  <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/414/414927.png" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
-  <style>
-    /* ----- GRASSMORPHISM CORE: organic, soft, no neon, no hyper shadows ----- */
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      min-height: 100vh;
-      background: linear-gradient(145deg, #e1f3db 0%, #c7e0be 100%);
-      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 1.5rem;
-      position: relative;
-      transition: background 0.6s ease;
-      color: #2d3e2b;
-    }
-
-    body.night {
-      background: linear-gradient(135deg, #1f2e1c 0%, #2a3a26 100%);
-      color: #e2f0da;
-    }
-
-    body::before {
-      content: "";
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='1' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E");
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .grass-card {
-      background: rgba(245, 250, 235, 0.85);
-      backdrop-filter: blur(12px);
-      border-radius: 2rem;
-      box-shadow: 0 10px 25px -12px rgba(30, 50, 20, 0.25), 0 0 0 1px rgba(120, 150, 90, 0.2);
-      transition: all 0.3s ease;
-      width: 100%;
-      max-width: 400px;
-      z-index: 10;
-      border: 1px solid rgba(160, 190, 120, 0.5);
-    }
-
-    body.night .grass-card {
-      background: rgba(35, 50, 30, 0.7);
-      border-color: rgba(140, 170, 100, 0.4);
-    }
-
-    .search-input {
-      background: rgba(250, 255, 240, 0.9);
-      border: 1px solid #b7cf9a;
-      border-radius: 60px;
-      padding: 0.7rem 1.2rem;
-      font-size: 0.9rem;
-      color: #2a4b2a;
-      outline: none;
-      transition: all 0.2s;
-      width: 100%;
-    }
-
-    .search-input:focus {
-      border-color: #6f9e4f;
-      background: white;
-      box-shadow: 0 0 0 3px rgba(111, 158, 79, 0.2);
-    }
-
-    .grass-btn {
-      background: #e0f0d4;
-      border: none;
-      border-radius: 60px;
-      padding: 0.7rem 1rem;
-      color: #2c5e2a;
-      cursor: pointer;
-      transition: 0.2s;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-weight: 500;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-    }
-
-    .grass-btn:hover {
-      background: #cbe5bb;
-      transform: translateY(-1px);
-    }
-
-    .location-badge {
-      background: rgba(160, 190, 120, 0.25);
-      border-radius: 40px;
-      padding: 0.3rem 0.9rem;
-      font-size: 0.85rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    .weather-icon-frame {
-      background: rgba(180, 210, 140, 0.3);
-      width: 110px;
-      height: 110px;
-      border-radius: 60px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto;
-      transition: all 0.3s;
-      box-shadow: inset 0 1px 2px rgba(0,0,0,0.02), 0 6px 12px rgba(60, 80, 30, 0.1);
-    }
-
-    .weather-icon {
-      font-size: 3.5rem;
-      color: #447e3a;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.05));
-      transition: transform 0.4s ease;
-    }
-
-    .temp-grass {
-      font-size: 3.2rem;
-      font-weight: 600;
-      color: #2f6b2f;
-      line-height: 1;
-    }
-
-    #weather-canvas {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .sound-toggle {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: rgba(100, 130, 70, 0.85);
-      backdrop-filter: blur(4px);
-      border-radius: 50px;
-      padding: 10px 18px;
-      font-size: 0.85rem;
-      color: white;
-      border: none;
-      cursor: pointer;
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      transition: 0.2s;
-      font-weight: 500;
-    }
-
-    .sound-toggle:hover {
-      background: #4f7942;
-      transform: scale(1.02);
-    }
-
-    footer {
-      font-size: 0.7rem;
-      color: #5a7a4b;
-      opacity: 0.8;
-      margin-top: 1.5rem;
-      text-align: center;
-    }
-
-    body.night footer {
-      color: #aac79a;
-    }
-
-    .spinner {
-      display: inline-block;
-      width: 16px;
-      height: 16px;
-      border: 2px solid #98b97a;
-      border-radius: 50%;
-      border-top-color: #34623c;
-      animation: spin 0.6s linear infinite;
-    }
-
-    @keyframes spin { to { transform: rotate(360deg); } }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com https://air-quality-api.open-meteo.com https://flood-api.open-meteo.com https://api.bigdatacloud.net https://ai.aba1.art; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Overwatch Cloud | Hazard and conservation intelligence | A1A</title>
+  <meta name="description" content="Overwatch Cloud reads open forecast, river, terrain and air data for any place and shows which weather hazards are coming in the next 7 days, why, and what to do. Climate forecasting, conservation and astronomy by A1A.">
+  <meta name="theme-color" content="#3f6b35">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/overwatch.css">
+  <script type="module" src="js/app.js"></script>
 </head>
-<body>
-  <canvas id="weather-canvas"></canvas>
+<body data-level="clear">
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 2.8c5.2 0 9.3 3.8 9.3 8.9 0 5.3-4.2 9.5-9.4 9.5S2.7 17 2.7 11.8C2.7 6.6 6.9 2.8 12 2.8z"/><path d="M12.3 7c2.9 0 5 2 5 4.7 0 2.9-2.3 5.3-5.2 5.3-2.8 0-4.9-2.3-4.9-5S9.4 7 12.3 7z"/><circle cx="12.2" cy="12" r="1.4" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1z"/></symbol>
+    <symbol id="i-partly" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><path d="M8 2.2v1.4M2.2 8h1.4M3.9 3.9l1 1M12.1 3.9l-1 1"/><path d="M9.5 20.5h8.7a3.6 3.6 0 0 0 .5-7.15 5.1 5.1 0 0 0-9.6-1.2 4.2 4.2 0 0 0 .4 8.35z"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5h10.2a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.3 9.6 4.5 4.5 0 0 0 7 18.5z"/></symbol>
+    <symbol id="i-fog" viewBox="0 0 24 24"><path d="M7 12.5h10.2a3.8 3.8 0 0 0 .6-7.5A5.6 5.6 0 0 0 6.5 4.4 4.1 4.1 0 0 0 7 12.5z"/><path d="M4 16h16M6 19.5h12"/></symbol>
+    <symbol id="i-drizzle" viewBox="0 0 24 24"><path d="M7 14h10.2a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.3 5.1 4.5 4.5 0 0 0 7 14z"/><path d="M8 17.5v.01M12 19v.01M16 17.5v.01M10 21v.01M14 21v.01"/></symbol>
+    <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 14h10.2a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.3 5.1 4.5 4.5 0 0 0 7 14z"/><path d="M8.5 17l-1 3.5M12.5 17l-1 3.5M16.5 17l-1 3.5"/></symbol>
+    <symbol id="i-storm" viewBox="0 0 24 24"><path d="M7 14h10.2a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.3 5.1 4.5 4.5 0 0 0 7 14z"/><path d="M12.5 14.5l-2.2 3.8h3.4l-2.2 3.8"/></symbol>
+    <symbol id="i-snow" viewBox="0 0 24 24"><path d="M7 14h10.2a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.3 5.1 4.5 4.5 0 0 0 7 14z"/><path d="M8 18v.01M12 17.5v.01M16 18v.01M10 21v.01M14 21v.01"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M20 20l-5.2-5.2"/></symbol>
+    <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/><path d="M12 1.8v2.7M12 19.5v2.7M1.8 12h2.7M19.5 12h2.7"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12L20 4l-6 16-2.6-6.4L4 12z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/></symbol>
+    <symbol id="i-sound-on" viewBox="0 0 24 24"><path d="M4 9.5v5h3.2l5 4v-13l-5 4H4z"/><path d="M15.8 9a4.2 4.2 0 0 1 0 6M18.4 6.4a7.8 7.8 0 0 1 0 11.2"/></symbol>
+    <symbol id="i-sound-off" viewBox="0 0 24 24"><path d="M4 9.5v5h3.2l5 4v-13l-5 4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  </svg>
 
-  <button id="soundToggle" class="sound-toggle">
-    <i class="fas fa-volume-up"></i> <span id="soundLabel">Ambient OFF</span>
-  </button>
+  <canvas id="weather-canvas" aria-hidden="true"></canvas>
+  <a class="skip" href="#hazards">Skip to hazards</a>
 
-  <div class="grass-card p-6 md:p-7 text-center relative z-10">
-    <h1 class="text-xl font-semibold flex items-center justify-center gap-2 mb-1">
-      <i class="fas fa-leaf text-green-700"></i> Green Over-Watch Cloud
-    </h1>
-    <p class="text-xs text-green-700/70 mb-4">living atmosphere · grassmorphism</p>
+  <header class="topbar">
+    <a class="brand" href="./">
+      <svg class="icon brand-mark" aria-hidden="true"><use href="#i-logo"/></svg>
+      <span class="brand-name">Overwatch Cloud</span>
+    </a>
+    <form id="search" class="search" role="search" autocomplete="off">
+      <label class="sr-only" for="q">Search for a town, district or village</label>
+      <input id="q" name="q" type="search" placeholder="Search a town, district or village" aria-controls="results" aria-expanded="false" enterkeyhint="search">
+      <button type="submit" class="btn-icon" aria-label="Search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button>
+      <ul id="results" class="results" hidden aria-label="Matching places"></ul>
+    </form>
+    <button id="locate" type="button" class="btn-quiet">
+      <svg class="icon" aria-hidden="true"><use href="#i-locate"/></svg>
+      <span>Use my location</span>
+    </button>
+  </header>
 
-    <div class="flex gap-2 mb-4">
-      <input type="text" id="cityInput" class="search-input" placeholder="e.g., Kyoto, Paris, New York" autocomplete="off">
-      <button id="searchBtn" class="grass-btn"><i class="fas fa-search"></i></button>
-      <button id="geoBtn" class="grass-btn" title="My location"><i class="fas fa-location-dot"></i></button>
-    </div>
+  <p id="status" class="status" role="status" hidden></p>
 
-    <div class="location-badge justify-center mb-2">
-      <i class="fas fa-map-marker-alt"></i>
-      <span id="locationName">--</span>
-    </div>
-
-    <div id="tempValue" class="temp-grass">--°C</div>
-    <div id="weatherDesc" class="text-green-800/80 text-base capitalize mt-1">--</div>
-
-    <div class="weather-icon-frame mt-3">
-      <i id="weatherIcon" class="weather-icon fas fa-cloud-sun"></i>
-    </div>
-
-    <div class="grid grid-cols-3 gap-2 mt-5 text-sm">
-      <div class="bg-white/20 rounded-xl p-2">
-        <div class="text-green-800/60 text-xs">Humidity</div>
-        <div id="humidity" class="font-medium">--%</div>
+  <main id="main" aria-busy="true">
+    <section id="hero" class="hero" aria-labelledby="place-name">
+      <canvas id="terrain" class="terrain" aria-hidden="true"></canvas>
+      <div class="hero-text">
+        <h1 id="place-name" class="place">Overwatch</h1>
+        <p id="place-region" class="region">Loading the forecast…</p>
+        <p id="verdict" class="verdict" data-level="clear"><span class="swatch"></span><span>Reading forecast, river, terrain and air data.</span></p>
+        <div id="now" class="now"></div>
       </div>
-      <div class="bg-white/20 rounded-xl p-2">
-        <div class="text-green-800/60 text-xs">Wind</div>
-        <div id="wind" class="font-medium">-- km/h</div>
+      <p id="terrain-caption" class="terrain-caption"></p>
+    </section>
+
+    <div class="layout">
+      <div class="col-main">
+        <section id="hazards" class="panel" aria-labelledby="hazards-title">
+          <h2 id="hazards-title">Hazards in the next 7 days</h2>
+          <p class="panel-lede">Worst first. Open any item to see the numbers behind it and what to do.</p>
+          <ul id="hazard-list" class="hazard-list"></ul>
+          <p id="official" class="fineprint"></p>
+          <div id="data-notes" class="fineprint"></div>
+        </section>
+
+        <section id="outlook" class="panel" aria-labelledby="outlook-title">
+          <h2 id="outlook-title">16-day rain and temperature</h2>
+          <ol id="outlook-days" class="outlook" aria-label="Daily forecast"></ol>
+          <p id="outlook-note" class="fineprint"></p>
+        </section>
+
+        <section id="land" class="panel" aria-labelledby="land-title">
+          <h2 id="land-title">Land and water</h2>
+          <p class="panel-lede">What the ground and the last month of weather say about caring for this land.</p>
+          <div class="land-grid">
+            <dl id="land-readings" class="readings"></dl>
+            <div>
+              <h3>What helps here</h3>
+              <ul id="land-tips" class="tips"></ul>
+              <button id="ask-land" type="button" class="btn-quiet">Ask which trees suit this land</button>
+            </div>
+          </div>
+        </section>
       </div>
-      <div class="bg-white/20 rounded-xl p-2">
-        <div class="text-green-800/60 text-xs">Feels like</div>
-        <div id="feelsLike" class="font-medium">--°</div>
-      </div>
+
+      <aside id="ask" class="panel ask" aria-labelledby="ask-title">
+        <h2 id="ask-title">Ask Overwatch</h2>
+        <p class="panel-lede">Overwatch AI explains these readings and answers questions about your area. It sees the same numbers you do.</p>
+        <p id="ask-note" class="ask-note" role="status" hidden></p>
+
+        <div id="ask-signed-out">
+          <button id="sign-in" type="button" class="btn-primary">Sign in with A1A ID</button>
+          <p class="fineprint">Your A1A ID works across every A1A product. Overwatch AI runs on A1Ai; free accounts include 60 questions a day.</p>
+        </div>
+
+        <div id="ask-signed-in" hidden>
+          <p class="account">Signed in as <strong id="ask-user"></strong>. <button id="sign-out" type="button" class="link">Sign out</button></p>
+          <p id="ask-place" class="fineprint"></p>
+          <ul id="ask-suggestions" class="suggestions" aria-label="Suggested questions"></ul>
+          <div id="ask-log" class="log" aria-live="polite" aria-busy="false"></div>
+          <form id="ask-form" class="ask-form">
+            <label class="sr-only" for="ask-input">Your question</label>
+            <textarea id="ask-input" rows="2" placeholder="Ask about this place, its weather or its land"></textarea>
+            <button id="ask-send" type="submit" class="btn-icon btn-send" aria-label="Ask"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button>
+            <button id="ask-stop" type="button" class="btn-icon btn-send" aria-label="Stop the answer" hidden><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg></button>
+          </form>
+        </div>
+      </aside>
     </div>
-  </div>
-  <footer>
-    <i class="fas fa-cloud-rain"></i> dynamic particles · ambient sound (click button to enable) <br> egid24abaysen (aba1art) - All rights Reserverd A1A
+
+    <section id="about" class="about" aria-labelledby="about-title">
+      <div class="about-intro">
+        <h2 id="about-title">Overwatch Cloud</h2>
+        <p class="about-tagline">Climate forecasting, conservation and astronomy.</p>
+        <p>Overwatch started as a class exercise to build a weather app. It is growing into an AI-based forecasting platform for predicting hazards and protecting the green environment.</p>
+        <dl class="charter">
+          <div><dt>Mission</dt><dd>Reduce the harm and the costly mistakes that changing weather causes, by predicting what is coming as accurately as we can.</dd></div>
+          <div><dt>Vision</dt><dd>Go beyond the atmosphere: from weather and climate to space and astronomical intelligence.</dd></div>
+          <div><dt>Green Over-Watch Cloud</dt><dd>The scalable live-stream casting, media delivery and server hosting core supporting our applications.</dd></div>
+        </dl>
+      </div>
+      <ol class="phases" aria-label="Roadmap">
+        <li data-state="done"><span class="phase-tag">Phase 0</span><strong>Weather app</strong><span class="phase-state">Done</span></li>
+        <li data-state="now"><span class="phase-tag">Phase 1</span><strong>AI hazard prediction and green conservation</strong><span class="phase-state">You are here</span></li>
+        <li data-state="next"><span class="phase-tag">Phase Z</span><strong>Space and astronomical intelligence</strong><span class="phase-state">Next</span></li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Weather, air-quality and river data from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (CC BY 4.0), built on national weather services, Copernicus CAMS and GloFAS. Elevation from Copernicus DEM GLO-90. Place names from Open-Meteo and BigDataCloud.</p>
+    <p>Built by egid24abaysen (aba1art). © 2026 A1A. All rights reserved.</p>
   </footer>
 
-  <script>
-    // ----------------------------- WEATHER API -----------------------------
-    const API_KEY = "097cb68abff2af33526e7777ce5ac36b";
-    
-    const weatherIcons = {
-      Clear: "fa-sun",
-      Clouds: "fa-cloud",
-      Rain: "fa-cloud-showers-heavy",
-      Thunderstorm: "fa-bolt",
-      Snow: "fa-snowflake",
-      Drizzle: "fa-cloud-rain",
-      Mist: "fa-smog",
-      Smoke: "fa-smog",
-      Haze: "fa-smog",
-      Fog: "fa-smog",
-      Dust: "fa-wind",
-      Sand: "fa-wind",
-      Ash: "fa-smog",
-      Squall: "fa-wind",
-      Tornado: "fa-tornado"
-    };
-
-    // DOM elements
-    const locationSpan = document.getElementById("locationName");
-    const tempSpan = document.getElementById("tempValue");
-    const descSpan = document.getElementById("weatherDesc");
-    const weatherIconEl = document.getElementById("weatherIcon");
-    const humiditySpan = document.getElementById("humidity");
-    const windSpan = document.getElementById("wind");
-    const feelsLikeSpan = document.getElementById("feelsLike");
-    const cityInput = document.getElementById("cityInput");
-    const searchBtn = document.getElementById("searchBtn");
-    const geoBtn = document.getElementById("geoBtn");
-
-    // ----------------------------- CANVAS PARTICLES (real backdrop) -----------------------------
-    const canvas = document.getElementById("weather-canvas");
-    let ctx = canvas.getContext("2d");
-    let animationId = null;
-    let currentWeatherCondition = "Clear";
-    let particles = [];
-    let thunderFlash = 0;
-
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-    window.addEventListener("resize", () => {
-      resizeCanvas();
-      initParticlesForCondition(currentWeatherCondition);
-    });
-
-    class Particle {
-      constructor(x, y, size, speedY, speedX, opacity, color, isRain = false) {
-        this.x = x; this.y = y; this.size = size; this.speedY = speedY;
-        this.speedX = speedX; this.opacity = opacity; this.color = color; this.isRain = isRain;
-      }
-    }
-
-    function initParticlesForCondition(condition) {
-      particles = [];
-      const w = canvas.width, h = canvas.height;
-      if (!w || !h) return;
-      const cond = condition.toLowerCase();
-      
-      if (cond === "rain" || cond === "drizzle" || cond === "thunderstorm") {
-        let count = cond === "drizzle" ? 100 : (cond === "thunderstorm" ? 150 : 180);
-        for (let i = 0; i < count; i++) {
-          particles.push(new Particle(
-            Math.random() * w, Math.random() * h - 30,
-            Math.random() * 2.5 + 1.5,
-            Math.random() * 6 + 5,
-            (Math.random() - 0.5) * 0.6,
-            Math.random() * 0.5 + 0.4,
-            "rgba(100, 140, 70, 0.7)", true
-          ));
-        }
-      } else if (cond === "snow") {
-        for (let i = 0; i < 100; i++) {
-          particles.push(new Particle(
-            Math.random() * w, Math.random() * h,
-            Math.random() * 5 + 2,
-            Math.random() * 1.2 + 0.5,
-            (Math.random() - 0.5) * 0.5,
-            Math.random() * 0.7 + 0.3,
-            "rgba(235, 245, 230, 0.9)"
-          ));
-        }
-      } else if (cond === "clouds") {
-        for (let i = 0; i < 45; i++) {
-          particles.push(new Particle(
-            Math.random() * w, Math.random() * h * 0.6,
-            Math.random() * 38 + 20,
-            Math.random() * 0.2 - 0.1,
-            Math.random() * 0.3 + 0.1,
-            Math.random() * 0.2 + 0.1,
-            "rgba(150, 170, 120, 0.35)"
-          ));
-        }
-      } else if (cond === "clear") {
-        for (let i = 0; i < 80; i++) {
-          particles.push(new Particle(
-            Math.random() * w, Math.random() * h,
-            Math.random() * 3 + 1,
-            (Math.random() - 0.5) * 0.3,
-            (Math.random() - 0.5) * 0.3,
-            Math.random() * 0.4 + 0.2,
-            "rgba(220, 190, 100, 0.5)"
-          ));
-        }
-      } else if (cond === "mist" || cond === "fog" || cond === "haze") {
-        for (let i = 0; i < 60; i++) {
-          particles.push(new Particle(
-            Math.random() * w, Math.random() * h,
-            Math.random() * 50 + 25,
-            Math.random() * 0.08,
-            Math.random() * 0.15 - 0.07,
-            Math.random() * 0.1 + 0.03,
-            "rgba(170, 180, 140, 0.3)"
-          ));
-        }
-      } else {
-        for (let i = 0; i < 40; i++) {
-          particles.push(new Particle(
-            Math.random() * w, Math.random() * h,
-            Math.random() * 6 + 2,
-            Math.random() * 0.4,
-            (Math.random() - 0.5) * 0.3,
-            0.25,
-            "rgba(90, 110, 70, 0.3)"
-          ));
-        }
-      }
-    }
-
-    function drawParticles() {
-      if (!ctx) return;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      
-      if (currentWeatherCondition === "Thunderstorm" && thunderFlash > 0) {
-        ctx.fillStyle = `rgba(210, 210, 170, ${thunderFlash * 0.35})`;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        thunderFlash -= 0.02;
-      }
-      
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        const isRainCond = (currentWeatherCondition === "Rain" || currentWeatherCondition === "Drizzle" || currentWeatherCondition === "Thunderstorm");
-        
-        if (isRainCond && p.size < 3.5) {
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(p.x + p.speedX * 0.5, p.y + p.speedY);
-          ctx.lineWidth = p.size * 0.7;
-          ctx.strokeStyle = `rgba(100, 140, 70, ${p.opacity})`;
-          ctx.stroke();
-        } else if (currentWeatherCondition === "Snow") {
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size * 0.6, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(245, 255, 240, ${p.opacity})`;
-          ctx.fill();
-        } else {
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size * 0.7, 0, Math.PI * 2);
-          ctx.fillStyle = p.color;
-          ctx.fill();
-        }
-        
-        if (isRainCond) {
-          p.x += p.speedX;
-          p.y += p.speedY;
-          if (p.y > canvas.height + 40) { p.y = -20; p.x = Math.random() * canvas.width; }
-          if (p.x > canvas.width + 60) p.x = -40;
-          if (p.x < -60) p.x = canvas.width + 40;
-        } else if (currentWeatherCondition === "Snow") {
-          p.x += p.speedX;
-          p.y += p.speedY;
-          if (p.y > canvas.height + 30) { p.y = -20; p.x = Math.random() * canvas.width; }
-          if (p.x > canvas.width) p.x = 0;
-          if (p.x < 0) p.x = canvas.width;
-        } else if (currentWeatherCondition === "Clouds") {
-          p.x += p.speedX;
-          p.y += p.speedY * 0.2;
-          if (p.x > canvas.width + 180) p.x = -150;
-          if (p.x < -180) p.x = canvas.width + 80;
-          if (p.y > canvas.height + 120) p.y = -80;
-          if (p.y < -100) p.y = canvas.height + 60;
-        } else {
-          p.x += p.speedX;
-          p.y += p.speedY;
-          if (p.x > canvas.width + 80) p.x = -60;
-          if (p.x < -80) p.x = canvas.width + 40;
-          if (p.y > canvas.height + 80) p.y = -50;
-          if (p.y < -70) p.y = canvas.height + 40;
-        }
-      }
-      animationId = requestAnimationFrame(drawParticles);
-    }
-
-    function startCanvasAnimation(condition) {
-      if (animationId) cancelAnimationFrame(animationId);
-      currentWeatherCondition = condition;
-      initParticlesForCondition(condition);
-      if (condition === "Thunderstorm") thunderFlash = 0.6;
-      else thunderFlash = 0;
-      resizeCanvas();
-      drawParticles();
-    }
-
-    setInterval(() => {
-      if (currentWeatherCondition === "Thunderstorm" && Math.random() < 0.015) thunderFlash = 0.55;
-    }, 700);
-
-    // ----------------------------- AUDIO ENGINE (Web Audio, no external files) -----------------------------
-    let audioCtx = null;
-    let isAudioEnabled = false;
-    let currentAudioNodes = { masterGain: null, source: null, filter: null, noiseNode: null, thunderTimeout: null };
-    let currentWeatherForAudio = null;
-
-    const soundToggleBtn = document.getElementById("soundToggle");
-    const soundLabel = document.getElementById("soundLabel");
-
-    function initAudioContext() {
-      if (audioCtx) return;
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      // create master gain
-      currentAudioNodes.masterGain = audioCtx.createGain();
-      currentAudioNodes.masterGain.gain.value = 0.45;
-      currentAudioNodes.masterGain.connect(audioCtx.destination);
-    }
-
-    // generate white noise buffer
-    function createNoiseBuffer(duration) {
-      const sampleRate = audioCtx.sampleRate;
-      const bufferSize = duration * sampleRate;
-      const buffer = audioCtx.createBuffer(1, bufferSize, sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-        data[i] = (Math.random() * 2 - 1) * 0.6;
-      }
-      return buffer;
-    }
-
-    function stopAllSounds() {
-      if (currentAudioNodes.source) {
-        try { currentAudioNodes.source.stop(); } catch(e) {}
-        currentAudioNodes.source.disconnect();
-        currentAudioNodes.source = null;
-      }
-      if (currentAudioNodes.noiseNode) {
-        try { currentAudioNodes.noiseNode.stop(); } catch(e) {}
-        currentAudioNodes.noiseNode.disconnect();
-        currentAudioNodes.noiseNode = null;
-      }
-      if (currentAudioNodes.thunderTimeout) clearTimeout(currentAudioNodes.thunderTimeout);
-      if (currentAudioNodes.filter) {
-        currentAudioNodes.filter.disconnect();
-        currentAudioNodes.filter = null;
-      }
-    }
-
-    function playWeatherSound(weather) {
-      if (!isAudioEnabled || !audioCtx) return;
-      stopAllSounds();
-      currentWeatherForAudio = weather;
-      
-      const now = audioCtx.currentTime;
-      const master = currentAudioNodes.masterGain;
-      
-      if (weather === "Clear") {
-        // gentle birds chirp: use a short oscillator envelope repeated
-        const scheduleChirp = () => {
-          if (!isAudioEnabled || currentWeatherForAudio !== "Clear") return;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = "sine";
-          osc.frequency.value = 1400 + Math.random() * 400;
-          gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.35);
-          osc.connect(gain);
-          gain.connect(master);
-          osc.start();
-          osc.stop(audioCtx.currentTime + 0.35);
-          setTimeout(() => { if (isAudioEnabled && currentWeatherForAudio === "Clear") scheduleChirp(); }, 2800 + Math.random() * 2000);
-        };
-        scheduleChirp();
-        // soft wind pad
-        const wind = audioCtx.createOscillator();
-        const windGain = audioCtx.createGain();
-        wind.type = "sine";
-        wind.frequency.value = 85;
-        windGain.gain.value = 0.09;
-        wind.connect(windGain);
-        windGain.connect(master);
-        wind.start();
-        currentAudioNodes.source = wind;
-        currentAudioNodes.filter = windGain;
-      } 
-      else if (weather === "Clouds") {
-        // filtered noise – gentle wind
-        const buffer = createNoiseBuffer(10);
-        const noise = audioCtx.createBufferSource();
-        noise.buffer = buffer;
-        noise.loop = true;
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = "lowpass";
-        filter.frequency.value = 480;
-        filter.Q.value = 5;
-        const gain = audioCtx.createGain();
-        gain.gain.value = 0.2;
-        noise.connect(filter);
-        filter.connect(gain);
-        gain.connect(master);
-        noise.start();
-        currentAudioNodes.noiseNode = noise;
-        currentAudioNodes.filter = filter;
-      }
-      else if (weather === "Rain" || weather === "Drizzle") {
-        // steady filtered noise + occasional droplet
-        const buffer = createNoiseBuffer(10);
-        const noise = audioCtx.createBufferSource();
-        noise.buffer = buffer;
-        noise.loop = true;
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = "highpass";
-        filter.frequency.value = 800;
-        filter.Q.value = 3;
-        const gain = audioCtx.createGain();
-        gain.gain.value = 0.28;
-        noise.connect(filter);
-        filter.connect(gain);
-        gain.connect(master);
-        noise.start();
-        currentAudioNodes.noiseNode = noise;
-        currentAudioNodes.filter = filter;
-        
-        const addDroplet = () => {
-          if (!isAudioEnabled || (currentWeatherForAudio !== "Rain" && currentWeatherForAudio !== "Drizzle")) return;
-          const droplet = audioCtx.createOscillator();
-          const dropGain = audioCtx.createGain();
-          droplet.type = "sine";
-          droplet.frequency.value = 1800;
-          dropGain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-          dropGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.2);
-          droplet.connect(dropGain);
-          dropGain.connect(master);
-          droplet.start();
-          droplet.stop(audioCtx.currentTime + 0.2);
-          setTimeout(addDroplet, 300 + Math.random() * 700);
-        };
-        addDroplet();
-      }
-      else if (weather === "Thunderstorm") {
-        // rain base + periodic thunder
-        const rainBuffer = createNoiseBuffer(10);
-        const rainNoise = audioCtx.createBufferSource();
-        rainNoise.buffer = rainBuffer;
-        rainNoise.loop = true;
-        const rainFilter = audioCtx.createBiquadFilter();
-        rainFilter.type = "highpass";
-        rainFilter.frequency.value = 700;
-        const rainGain = audioCtx.createGain();
-        rainGain.gain.value = 0.32;
-        rainNoise.connect(rainFilter);
-        rainFilter.connect(rainGain);
-        rainGain.connect(master);
-        rainNoise.start();
-        currentAudioNodes.noiseNode = rainNoise;
-        
-        const thunder = () => {
-          if (!isAudioEnabled || currentWeatherForAudio !== "Thunderstorm") return;
-          const rumble = audioCtx.createBufferSource();
-          const rumbleBuffer = createNoiseBuffer(1.8);
-          rumble.buffer = rumbleBuffer;
-          const rumbleFilter = audioCtx.createBiquadFilter();
-          rumbleFilter.type = "lowpass";
-          rumbleFilter.frequency.value = 180;
-          const rumbleGain = audioCtx.createGain();
-          rumbleGain.gain.setValueAtTime(0.5, audioCtx.currentTime);
-          rumbleGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.5);
-          rumble.connect(rumbleFilter);
-          rumbleFilter.connect(rumbleGain);
-          rumbleGain.connect(master);
-          rumble.start();
-          rumble.stop(audioCtx.currentTime + 1.6);
-          currentAudioNodes.thunderTimeout = setTimeout(thunder, 6000 + Math.random() * 5000);
-        };
-        thunder();
-      }
-      else if (weather === "Snow") {
-        // high-frequency wind
-        const buffer = createNoiseBuffer(10);
-        const noise = audioCtx.createBufferSource();
-        noise.buffer = buffer;
-        noise.loop = true;
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = "bandpass";
-        filter.frequency.value = 2400;
-        filter.Q.value = 2;
-        const gain = audioCtx.createGain();
-        gain.gain.value = 0.12;
-        noise.connect(filter);
-        filter.connect(gain);
-        gain.connect(master);
-        noise.start();
-        currentAudioNodes.noiseNode = noise;
-        currentAudioNodes.filter = filter;
-      }
-      else {
-        // default gentle hum
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.value = 110;
-        gain.gain.value = 0.06;
-        osc.connect(gain);
-        gain.connect(master);
-        osc.start();
-        currentAudioNodes.source = osc;
-      }
-    }
-
-    function enableAudio() {
-      if (!audioCtx) initAudioContext();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      isAudioEnabled = true;
-      soundToggleBtn.innerHTML = '<i class="fas fa-volume-up"></i> <span>Ambient ON</span>';
-      soundLabel.innerText = "Ambient ON";
-      playWeatherSound(currentWeatherCondition);
-    }
-
-    function disableAudio() {
-      isAudioEnabled = false;
-      stopAllSounds();
-      soundToggleBtn.innerHTML = '<i class="fas fa-volume-mute"></i> <span>Ambient OFF</span>';
-      soundLabel.innerText = "Ambient OFF";
-    }
-
-    function toggleAudio() {
-      if (isAudioEnabled) {
-        disableAudio();
-      } else {
-        enableAudio();
-      }
-    }
-    soundToggleBtn.addEventListener("click", toggleAudio);
-    // initial disabled state
-    disableAudio();
-
-    // ----------------------------- WEATHER UI UPDATE -----------------------------
-    let tempAnimInterval = null;
-    function updateWeatherUI(data, customLocationName = null) {
-      const condition = data.weather[0].main;
-      const description = data.weather[0].description;
-      const tempC = Math.round(data.main.temp);
-      const iconClass = weatherIcons[condition] || "fa-cloud-sun";
-      const locationDisplay = customLocationName || `${data.name}, ${data.sys.country}`;
-      
-      locationSpan.innerText = locationDisplay;
-      descSpan.innerText = description;
-      humiditySpan.innerText = `${data.main.humidity}%`;
-      windSpan.innerText = `${Math.round(data.wind.speed * 3.6)} km/h`;
-      feelsLikeSpan.innerText = `${Math.round(data.main.feels_like)}°`;
-      
-      if (tempAnimInterval) clearInterval(tempAnimInterval);
-      let startVal = parseInt(tempSpan.innerText) || tempC;
-      let target = tempC;
-      let stepVal = target > startVal ? 1 : (target < startVal ? -1 : 0);
-      let currentVal = startVal;
-      tempAnimInterval = setInterval(() => {
-        if (currentVal === target) {
-          clearInterval(tempAnimInterval);
-          tempSpan.innerText = `${target}°C`;
-        } else {
-          currentVal += stepVal;
-          if ((stepVal > 0 && currentVal > target) || (stepVal < 0 && currentVal < target)) currentVal = target;
-          tempSpan.innerText = `${currentVal}°C`;
-        }
-      }, 28);
-      
-      weatherIconEl.className = `weather-icon fas ${iconClass}`;
-      void weatherIconEl.offsetWidth;
-      weatherIconEl.style.transform = 'scale(1.1)';
-      setTimeout(() => weatherIconEl.style.transform = 'scale(1)', 280);
-      
-      startCanvasAnimation(condition);
-      
-      // update audio if enabled
-      if (isAudioEnabled) {
-        playWeatherSound(condition);
-      }
-      
-      const hour = new Date().getHours();
-      if (hour >= 6 && hour < 18) document.body.classList.remove("night");
-      else document.body.classList.add("night");
-    }
-    
-    function showError(msg) {
-      const errDiv = document.createElement("div");
-      errDiv.className = "text-xs text-amber-800 bg-amber-100/60 rounded-full px-3 py-1 mt-2";
-      errDiv.innerText = msg;
-      const card = document.querySelector(".grass-card");
-      const existing = card.querySelector(".error-temp");
-      if (existing) existing.remove();
-      errDiv.classList.add("error-temp");
-      card.appendChild(errDiv);
-      setTimeout(() => errDiv.remove(), 2500);
-    }
-    
-    async function fetchWeatherByCoords(lat, lon) {
-      try {
-        const res = await fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`);
-        if (!res.ok) throw new Error();
-        const data = await res.json();
-        updateWeatherUI(data, `${data.name}, ${data.sys.country}`);
-      } catch (err) {
-        showError("Unable to fetch weather for this location.");
-      }
-    }
-    
-    async function fetchWeatherByCity(city) {
-      if (!city.trim()) { showError("Please enter a city name."); return; }
-      const originalText = searchBtn.innerHTML;
-      searchBtn.innerHTML = '<div class="spinner"></div>';
-      try {
-        const res = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${API_KEY}&units=metric`);
-        if (!res.ok) throw new Error("City not found");
-        const data = await res.json();
-        updateWeatherUI(data, `${data.name}, ${data.sys.country}`);
-        cityInput.value = data.name;
-      } catch (err) {
-        showError(`"${city}" not found. Try another.`);
-      } finally {
-        searchBtn.innerHTML = originalText;
-      }
-    }
-    
-    function getUserLocation() {
-      if (!navigator.geolocation) {
-        showError("Geolocation not supported.");
-        fetchWeatherByCity("Kyoto");
-        return;
-      }
-      geoBtn.innerHTML = '<div class="spinner"></div>';
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          fetchWeatherByCoords(pos.coords.latitude, pos.coords.longitude);
-          geoBtn.innerHTML = '<i class="fas fa-location-dot"></i>';
-        },
-        () => {
-          geoBtn.innerHTML = '<i class="fas fa-location-dot"></i>';
-          showError("Location denied. Search manually.");
-          fetchWeatherByCity("Kigali");
-        }
-      );
-    }
-    
-    searchBtn.addEventListener("click", () => {
-      const city = cityInput.value.trim();
-      if (city) fetchWeatherByCity(city);
-      else showError("Type a city name.");
-    });
-    cityInput.addEventListener("keypress", (e) => {
-      if (e.key === "Enter") {
-        const city = cityInput.value.trim();
-        if (city) fetchWeatherByCity(city);
-      }
-    });
-    geoBtn.addEventListener("click", getUserLocation);
-    
-    function init() {
-      resizeCanvas();
-      startCanvasAnimation("Clear");
-      getUserLocation(); 
-    }
-    window.addEventListener("resize", () => {
-      resizeCanvas();
-      if (currentWeatherCondition) initParticlesForCondition(currentWeatherCondition);
-    });
-    init();
-  </script>
+  <button id="sound" type="button" class="sound" aria-pressed="false">
+    <svg class="icon" aria-hidden="true"><use href="#i-sound-off"/></svg>
+    <span>Sound off</span>
+  </button>
 </body>
 </html>
