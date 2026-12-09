@@ -1,0 +1,10 @@
+{
+  "name": "overwatch-cloud",
+  "private": true,
+  "description": "Overwatch Cloud: hazard and conservation intelligence. Static site, no build step.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "start": "node scripts/serve.mjs"
+  }
+}
