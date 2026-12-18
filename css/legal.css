@@ -15,8 +15,12 @@
   text-decoration: none;
 }
 .legal-toc { display: flex; gap: 1.1rem; font-size: var(--step--1); }
-.legal-toc a { color: var(--ink-soft); font-weight: 700; text-decoration: none; transition: color 0.2s; }
-.legal-toc a:hover, .legal-toc a:focus-visible { color: var(--leaf); }
+.legal-toc a { color: var(--ink-soft); font-weight: 700; text-decoration: none; border-radius: 4px; transition: color 0.2s, background-color 0.2s, box-shadow 0.2s; }
+.legal-toc a:hover, .legal-toc a:focus-visible {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--leaf) 16%, transparent);
+  box-shadow: 0 0 0 0.25em color-mix(in srgb, var(--leaf) 16%, transparent);
+}
 
 .legal { width: 100%; max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
 .legal-meta { margin: 0 0 0.5rem; font-size: var(--step--1); color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; }
