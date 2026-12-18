@@ -399,3 +399,11 @@ body.night .sound { color: #10200f; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* ── A1A® and legal links ────────────────────────────────────────────────── */
+/* House rule: no underline. Bold, and a colour change on hover. */
+.a1a-link, .legal-link, .legal-links a { color: var(--leaf-deep); font-weight: 700; text-decoration: none; transition: color 0.2s; }
+.a1a-link:hover, .a1a-link:focus-visible,
+.legal-link:hover, .legal-link:focus-visible,
+.legal-links a:hover, .legal-links a:focus-visible { color: var(--water); }
+.legal-links { display: inline-flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-left: 0.75rem; }

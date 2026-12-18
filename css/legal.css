@@ -1,0 +1,32 @@
+/* /terms/: Overwatch's terms, privacy and cookies. Uses the tokens from overwatch.css. */
+.legal-body { display: flex; flex-direction: column; min-height: 100vh; }
+.legal-bar {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0.9rem 1.25rem;
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.legal-home {
+  font: 700 1.35rem/1 var(--display);
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  text-decoration: none;
+}
+.legal-toc { display: flex; gap: 1.1rem; font-size: var(--step--1); }
+.legal-toc a { color: var(--ink-soft); font-weight: 700; text-decoration: none; transition: color 0.2s; }
+.legal-toc a:hover, .legal-toc a:focus-visible { color: var(--leaf); }
+
+.legal { width: 100%; max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+.legal-meta { margin: 0 0 0.5rem; font-size: var(--step--1); color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; }
+.legal h1 { margin: 0 0 1rem; font: 700 clamp(2rem, 5vw, 2.9rem)/1.05 var(--display); color: var(--ink); }
+.legal-lede { margin: 0; font-size: 1.05em; }
+.legal-part { margin-top: 2.5rem; padding-top: 1.75rem; border-top: 1px solid var(--line); scroll-margin-top: 4.5rem; }
+.legal-part h2 { margin: 0 0 0.75rem; font: 700 1.7rem/1.1 var(--display); color: var(--ink); }
+.legal-part h3 { margin: 1.4rem 0 0.3rem; font-size: 1em; font-weight: 700; color: var(--ink); }
+.legal-part p { margin: 0 0 0.7rem; }
+.legal-part ul { margin: 0 0 0.7rem; padding-left: 1.2rem; display: grid; gap: 0.35rem; }
+.legal-stamp { margin: 2.5rem 0 1rem; font-size: var(--step--1); color: var(--ink-soft); }
+.legal-back { text-decoration: none; display: inline-flex; }
+.legal-body .footer { margin-top: auto; padding-top: 1.5rem; }
