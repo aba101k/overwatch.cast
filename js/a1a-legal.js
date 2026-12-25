@@ -25,6 +25,8 @@ export const A1A = {
   address: '24V6+4P4, KG 17 Ave, Kigali, Rwanda',
   privacyEmail: 'privacy@aba1.art',
   site: 'https://aba1.art',
+  /** The page about the company: the Company link in every footer. */
+  about: 'https://about.aba1.art',
   agreement: 'https://aba1.art/agreements-data-terms',
   firstYear: 2026,
 };
@@ -34,7 +36,7 @@ export const A1A_LINKS = {
   terms: `${A1A.agreement}#part-c`,
   privacy: `${A1A.agreement}#part-d`,
   cookies: `${A1A.agreement}#part-e`,
-  company: `${A1A.agreement}#part-a`,
+  company: A1A.about,
 };
 
 /**
