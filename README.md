@@ -79,22 +79,9 @@ Overwatch has **no server and no secrets**. Sign-in reuses A1Ai's own A1A ID flo
 If the browser blocks the popup, the page signs in in the same tab instead and reads the
 token from the URL fragment, then removes it from the address bar.
 
-**One change is needed on A1Ai before this works.** A1Ai only accepts browser requests from
-origins it lists, and today it refuses `overwatch.aba1.art` (requests from it get a 403). In the
-`a1ai` Vercel project (account `callofcodesrw-arch`), Settings → Environment Variables:
-
-```ini
-# append, keeping the existing entries and their order
-CORS_ORIGINS=<existing>,https://overwatch.aba1.art
-APP_ORIGINS=<existing>,https://overwatch.aba1.art
-```
-
-Then redeploy A1Ai. `CORS_ORIGINS` lets the page ask questions; `APP_ORIGINS` lets the
-sign-in popup hand the token back. Do not put `overwatch.aba1.art` first in `APP_ORIGINS`:
-the first entry is where A1Ai's own sign-ins land by default.
-
-Until then the hazard dashboard works fully. The Ask panel says it can't reach A1Ai, and
-it never silently fails.
+A1Ai answers only the websites it lists, and `overwatch.aba1.art` is one of them. If the site
+moves to another address, add that address on A1Ai first. If A1Ai can't be reached, the Ask
+panel says so and the hazard dashboard keeps working.
 
 The `overwatch` slug already registered in A1A ID is not used yet. It becomes useful when
 Overwatch gets its own server, for example to send alerts to people who subscribe.
@@ -126,13 +113,14 @@ npm start     # http://localhost:5173
 npm test      # hazard engine, terrain, data transforms, AI client
 ```
 
-Deploy by publishing the repository root as static files.
+A push to `main` deploys the repository root as static files on Cloudflare.
 
 ## Layout
 
 ```
 index.html            the page, icon sprite and Content-Security-Policy
 css/overwatch.css     the design
+terms/                terms, privacy and cookies, with css/legal.css
 js/app.js             loads a place and renders everything
 js/hazards.js         the hazard engine and THRESHOLDS (pure, tested)
 js/terrain.js         slope and contour lines from the elevation grid (pure, tested)
