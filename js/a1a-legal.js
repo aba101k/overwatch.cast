@@ -50,7 +50,7 @@ export const BRANDS = {
   overwatch: { name: 'Overwatch Cloud', mark: 'Overwatch Cloud™', relation: 'product' },
   callofcodes: { name: 'Call of Codes', mark: 'Call of Codes™', relation: 'part' },
   kata: { name: 'Kata Dimension', mark: 'Kata Dimension™', relation: 'part' },
-  ambara: { name: 'AMBARA ART', mark: 'AMBARA ART', relation: 'part' },
+  ambara: { name: 'AMBARA ART', mark: 'AMBARA ART™', relation: 'part' },
   arena: { name: 'Colosseum Arena', mark: 'Colosseum Arena™', relation: 'platform', parent: 'callofcodes' },
   academy: { name: 'Call of Codes Academy', mark: 'Call of Codes Academy', relation: 'platform', parent: 'callofcodes' },
   umutoza: { name: 'Umutoza', mark: 'Umutoza', relation: 'operated', parent: 'callofcodes' },
